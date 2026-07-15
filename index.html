@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapas Campo Digital · Convierte ideas en mapas visuales</title>
+  <meta name="description" content="Convierte cualquier idea, proyecto o problema en un mapa visual interactivo con objetivos, pasos, riesgos, herramientas, costos, prioridades y próximos pasos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>" />
+</head>
+<body>
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🗺️</div>
+      <div class="brand-text">
+        <h1>Mapas Campo Digital</h1>
+        <span>Convierte ideas en mapas visuales inteligentes</span>
+      </div>
+    </div>
+
+    <div class="prompt-wrap">
+      <span class="prompt-icon">💡</span>
+      <input id="ideaInput" type="text" autocomplete="off"
+        placeholder="Escribe una idea, proyecto o problema… (p. ej. «App para pasear perros»)" />
+      <button id="generateBtn" class="btn btn-primary">
+        <span class="btn-ico">✨</span> Generar mapa
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="addNodeBtn" class="btn" title="Añadir un nodo manualmente">➕ Nodo</button>
+      <button id="themeBtn" class="btn btn-ghost" title="Cambiar tema">🌙</button>
+      <div class="menu">
+        <button id="exportBtn" class="btn btn-accent">⬇ Exportar</button>
+        <div class="menu-list" id="exportMenu">
+          <button data-export="png">🖼️ Imagen (PNG)</button>
+          <button data-export="pdf">📄 Documento (PDF)</button>
+          <button data-export="json">🧩 Datos (JSON)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== SUGGESTIONS ===================== -->
+  <div class="chips" id="chips">
+    <span class="chips-label">Prueba con:</span>
+    <button class="chip">App para pasear perros</button>
+    <button class="chip">Tienda online de café artesanal</button>
+    <button class="chip">Canal de YouTube de ciencia</button>
+    <button class="chip">Organizar una boda en la playa</button>
+    <button class="chip">Aprender a programar en 3 meses</button>
+    <button class="chip">Abrir un restaurante vegano</button>
+  </div>
+
+  <!-- ===================== BOARD ===================== -->
+  <main class="stage" id="stage">
+    <div class="board" id="board">
+      <svg class="links" id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="nodes" id="nodes"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty" id="empty">
+      <div class="empty-orb">🧠</div>
+      <h2>Da vida a tu idea</h2>
+      <p>Escribe cualquier idea arriba y la convertiremos en un tablero visual con objetivos, pasos, riesgos, herramientas, costos, prioridades y próximos pasos. Luego podrás <strong>editar los textos</strong>, <strong>añadir nodos y tarjetas</strong> o eliminar lo que no necesites.</p>
+      <button class="btn btn-primary btn-lg" id="emptyCta">✨ Empezar con un ejemplo</button>
+    </div>
+
+    <!-- Floating controls -->
+    <div class="zoom-controls">
+      <button id="zoomIn" title="Acercar">＋</button>
+      <button id="zoomReset" title="Ajustar a pantalla">⤢</button>
+      <button id="zoomOut" title="Alejar">－</button>
+    </div>
+
+    <div class="hud" id="hud" hidden>
+      <span class="hud-dot"></span>
+      <span id="hudText">Mapa listo</span>
+    </div>
+  </main>
+
+  <!-- ===================== TOAST ===================== -->
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- ===================== EXPORT OVERLAY ===================== -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="spinner"></div>
+    <p id="overlayText">Preparando exportación…</p>
+  </div>
+
+  <script src="js/generator.js"></script>
+  <script src="js/svgExport.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

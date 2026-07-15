@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapas Campo Digital · Convierte ideas en mapas visuales</title>
+  <meta name="description" content="Convierte cualquier idea, proyecto o problema en un mapa visual interactivo con objetivos, pasos, riesgos, herramientas, costos, prioridades y próximos pasos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <style>
+/* ============================================================
+   Mapas Campo Digital — Estilos
+   ============================================================ */
+:root {
+  --bg: #0b1020;
+  --bg-2: #0e1530;
+  --grid: rgba(255, 255, 255, 0.045);
+  --panel: rgba(20, 27, 51, 0.72);
+  --panel-solid: #141b33;
+  --panel-border: rgba(255, 255, 255, 0.10);
+  --text: #eaf0ff;
+  --text-dim: #97a3c4;
+  --primary: #6d5efc;
+  --primary-2: #a855f7;
+  --accent: #22d3ee;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --radius: 18px;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg: #eef1fb;
+  --bg-2: #e4e8f7;
+  --grid: rgba(20, 30, 70, 0.05);
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-solid: #ffffff;
+  --panel-border: rgba(20, 30, 70, 0.10);
+  --text: #10162e;
+  --text-dim: #5a6488;
+  --shadow: 0 18px 50px rgba(30, 40, 90, 0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  color: var(--text);
+  background: radial-gradient(1200px 800px at 15% -10%, rgba(109, 94, 252, 0.20), transparent 55%),
+              radial-gradient(1000px 700px at 95% 0%, rgba(34, 211, 238, 0.14), transparent 50%),
+              linear-gradient(160deg, var(--bg), var(--bg-2));
+  overflow: hidden;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; }
+
+/* ===================== TOP BAR ===================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--panel-border);
+  position: relative;
+  z-index: 30;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.brand-mark {
+  width: 44px; height: 44px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 24px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 8px 22px rgba(109, 94, 252, 0.5);
+}
+.brand-text h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-text span { font-size: 12px; color: var(--text-dim); }
+
+.prompt-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 6px 6px 6px 14px;
+  max-width: 780px;
+  margin: 0 auto;
+  transition: border-color .2s, box-shadow .2s;
+}
+.prompt-wrap:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(109, 94, 252, 0.18);
+}
+.prompt-icon { font-size: 17px; }
+#ideaInput {
+  flex: 1; border: none; outline: none; background: transparent;
+  color: var(--text); font-size: 15px; padding: 8px 4px;
+}
+#ideaInput::placeholder { color: var(--text-dim); }
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+/* ===================== BUTTONS ===================== */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: 12px; padding: 10px 16px;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  background: var(--panel-solid); border: 1px solid var(--panel-border);
+  transition: transform .12s ease, box-shadow .2s, background .2s, filter .2s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  color: #fff; border: none;
+  box-shadow: 0 10px 26px rgba(109, 94, 252, 0.45);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-accent {
+  background: linear-gradient(135deg, #0ea5e9, var(--accent));
+  color: #04121a; border: none; font-weight: 700;
+}
+.btn-ghost { padding: 10px 12px; font-size: 16px; }
+.btn-lg { padding: 14px 22px; font-size: 15px; }
+.btn-ico { font-size: 15px; }
+
+/* ===================== EXPORT MENU ===================== */
+.menu { position: relative; }
+.menu-list {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  background: var(--panel-solid); border: 1px solid var(--panel-border);
+  border-radius: 14px; padding: 6px; min-width: 210px;
+  box-shadow: var(--shadow); display: none; z-index: 40;
+}
+.menu-list.open { display: block; animation: pop .16s ease; }
+.menu-list button {
+  display: flex; width: 100%; gap: 10px; align-items: center;
+  padding: 11px 12px; border-radius: 10px; font-size: 14px;
+  color: var(--text); background: transparent; text-align: left;
+}
+.menu-list button:hover { background: rgba(127, 127, 160, 0.14); }
+
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ===================== CHIPS ===================== */
+.chips {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 20px; background: var(--panel);
+  border-bottom: 1px solid var(--panel-border);
+  position: relative; z-index: 20;
+}
+.chips-label { font-size: 12px; color: var(--text-dim); font-weight: 600; }
+.chip {
+  font-size: 12.5px; padding: 7px 13px; border-radius: 999px;
+  background: var(--panel-solid); color: var(--text-dim);
+  border: 1px solid var(--panel-border); transition: all .16s;
+}
+.chip:hover { color: var(--text); border-color: var(--primary); transform: translateY(-1px); }
+
+/* ===================== STAGE / BOARD ===================== */
+.stage {
+  position: relative;
+  height: calc(100vh - 128px);
+  overflow: hidden;
+  cursor: grab;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+.stage.panning { cursor: grabbing; }
+
+.board {
+  position: absolute; top: 0; left: 0;
+  width: 4000px; height: 3000px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.links { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.nodes { position: absolute; top: 0; left: 0; }
+
+/* ===================== NODES ===================== */
+.node {
+  position: absolute;
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: box-shadow .2s, transform .05s;
+  animation: nodeIn .45s cubic-bezier(.2, .9, .25, 1) both;
+}
+.node.dragging { box-shadow: 0 30px 70px rgba(0,0,0,.55); z-index: 50 !important; }
+@keyframes nodeIn { from { opacity: 0; transform: scale(.9) translateY(10px); } to { opacity: 1; } }
+
+/* Central node */
+.node-center {
+  width: 300px;
+  background: linear-gradient(150deg, var(--primary), var(--primary-2));
+  color: #fff; border: none;
+  box-shadow: 0 22px 60px rgba(109, 94, 252, 0.55);
+}
+.node-center .center-tag {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .14em;
+  opacity: .85; font-weight: 700;
+}
+.node-center h2 { font-size: 22px; line-height: 1.2; margin: 8px 0 12px; font-weight: 800; }
+.node-center .center-domain {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600;
+}
+.node-center .center-pad { padding: 22px; cursor: grab; }
+.node-center .kw { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.node-center .kw span {
+  font-size: 11px; padding: 4px 9px; border-radius: 999px;
+  background: rgba(255,255,255,.14);
+}
+
+/* Category node */
+.node-cat { width: 288px; }
+.cat-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; cursor: grab; position: relative;
+  color: #fff; font-weight: 700;
+}
+.cat-head::before {
+  content: ""; position: absolute; inset: 0; opacity: .92;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  z-index: -1;
+}
+.cat-ico {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 18px;
+  background: rgba(255,255,255,.22);
+}
+.cat-title { flex: 1; font-size: 15px; letter-spacing: -0.01em; }
+.cat-count {
+  font-size: 12px; font-weight: 700; background: rgba(0,0,0,.22);
+  padding: 3px 9px; border-radius: 999px;
+}
+.cat-toggle, .cat-del {
+  background: rgba(255,255,255,.2); color:#fff; width: 24px; height: 24px;
+  border-radius: 7px; font-size: 13px; line-height: 1; display: grid; place-items: center;
+  transition: background .15s, transform .1s; flex-shrink: 0;
+}
+.cat-toggle:hover { background: rgba(255,255,255,.34); }
+.cat-del { font-size: 11px; }
+.cat-del:hover { background: #ef4444; transform: scale(1.08); }
+.cat-title[contenteditable="true"] {
+  outline: none; border-radius: 6px; padding: 2px 4px; margin: -2px 0; cursor: text;
+  transition: background .15s; min-width: 30px;
+}
+.cat-title[contenteditable="true"]:hover { background: rgba(255,255,255,.16); }
+.cat-title[contenteditable="true"]:focus { background: rgba(255,255,255,.28); box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
+
+.cat-add {
+  margin-top: 2px; padding: 9px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  color: var(--text-dim); background: transparent; border: 1px dashed var(--panel-border);
+  transition: all .15s;
+}
+.cat-add:hover { color: var(--text); border-color: var(--primary); background: rgba(109,94,252,.08); }
+
+.item-del {
+  flex-shrink: 0; width: 20px; height: 20px; border-radius: 6px; font-size: 10px; line-height: 1;
+  color: var(--text-dim); background: rgba(127,130,170,.14); border: 1px solid transparent;
+  display: grid; place-items: center; opacity: 0; transition: all .15s; margin-top: 1px;
+}
+.item:hover .item-del { opacity: 1; }
+.item-del:hover { background: #ef4444; color: #fff; }
+.item-text[contenteditable="true"] { outline: none; border-radius: 5px; cursor: text; }
+.item-text[contenteditable="true"]:focus { background: rgba(127,130,170,.16); box-shadow: 0 0 0 2px rgba(109,94,252,.3); }
+.cat-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow: auto; }
+.node-cat.collapsed .cat-body { display: none; }
+
+.item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 11px; border-radius: 11px;
+  background: rgba(127, 130, 170, 0.09);
+  border: 1px solid var(--panel-border);
+  font-size: 13.5px; line-height: 1.4;
+}
+.item-dot {
+  width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+}
+.item-main { flex: 1; }
+.item-main .item-sub { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+.item-tag {
+  display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--text-dim);
+  background: rgba(127,130,170,.14); padding: 2px 7px; border-radius: 6px; margin-bottom: 5px;
+}
+.badge {
+  font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  white-space: nowrap; align-self: flex-start; text-transform: uppercase; letter-spacing: .03em;
+}
+.badge.alto { background: rgba(239,68,68,.18); color: #ff8a8a; border: 1px solid rgba(239,68,68,.35); }
+.badge.medio { background: rgba(245,158,11,.18); color: #ffcf7a; border: 1px solid rgba(245,158,11,.35); }
+.badge.bajo { background: rgba(16,185,129,.18); color: #7ee6bd; border: 1px solid rgba(16,185,129,.35); }
+.badge.money { background: rgba(20,184,166,.18); color: #7fe7dd; border: 1px solid rgba(20,184,166,.35); text-transform: none; }
+
+/* ===================== EMPTY STATE ===================== */
+.empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  padding: 20px; z-index: 5;
+}
+.empty-orb {
+  width: 110px; height: 110px; border-radius: 50%; font-size: 52px;
+  display: grid; place-items: center; margin-bottom: 22px;
+  background: radial-gradient(circle at 35% 30%, rgba(168,85,247,.9), rgba(109,94,252,.55));
+  box-shadow: 0 20px 60px rgba(109,94,252,.5);
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-14px);} }
+.empty h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.empty p { color: var(--text-dim); max-width: 480px; margin: 12px 0 24px; font-size: 15px; line-height: 1.6; }
+
+/* ===================== FLOATING CONTROLS ===================== */
+.zoom-controls {
+  position: absolute; right: 18px; bottom: 18px; z-index: 25;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--panel); backdrop-filter: blur(14px);
+  padding: 6px; border-radius: 14px; border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow);
+}
+.zoom-controls button {
+  width: 40px; height: 40px; border-radius: 10px; font-size: 18px; font-weight: 700;
+  background: var(--panel-solid); color: var(--text); border: 1px solid var(--panel-border);
+  transition: all .15s;
+}
+.zoom-controls button:hover { color: var(--primary); border-color: var(--primary); }
+
+.hud {
+  position: absolute; left: 18px; bottom: 18px; z-index: 25;
+  display: flex; align-items: center; gap: 9px;
+  background: var(--panel); backdrop-filter: blur(14px);
+  padding: 10px 15px; border-radius: 12px; border: 1px solid var(--panel-border);
+  font-size: 13px; color: var(--text-dim); box-shadow: var(--shadow);
+}
+.hud-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+
+/* ===================== TOAST ===================== */
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+  background: var(--panel-solid); color: var(--text); border: 1px solid var(--panel-border);
+  padding: 13px 20px; border-radius: 12px; box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 600; z-index: 100; opacity: 0; transition: all .3s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===================== OVERLAY ===================== */
+.overlay {
+  position: fixed; inset: 0; z-index: 200; display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: rgba(5, 8, 20, 0.72); backdrop-filter: blur(6px); color: #fff;
+}
+.spinner {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,.18); border-top-color: var(--accent);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===================== SCROLLBARS ===================== */
+.cat-body::-webkit-scrollbar { width: 8px; }
+.cat-body::-webkit-scrollbar-thumb { background: rgba(127,127,160,.3); border-radius: 8px; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 860px) {
+  .topbar { flex-wrap: wrap; }
+  .prompt-wrap { order: 3; width: 100%; max-width: none; }
+  .brand-text span { display: none; }
+  .stage { height: calc(100vh - 190px); }
+}
+[hidden] { display: none !important; }
+
+</style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>" />
+</head>
+<body>
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🗺️</div>
+      <div class="brand-text">
+        <h1>Mapas Campo Digital</h1>
+        <span>Convierte ideas en mapas visuales inteligentes</span>
+      </div>
+    </div>
+
+    <div class="prompt-wrap">
+      <span class="prompt-icon">💡</span>
+      <input id="ideaInput" type="text" autocomplete="off"
+        placeholder="Escribe una idea, proyecto o problema… (p. ej. «App para pasear perros»)" />
+      <button id="generateBtn" class="btn btn-primary">
+        <span class="btn-ico">✨</span> Generar mapa
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="addNodeBtn" class="btn" title="Añadir un nodo manualmente">➕ Nodo</button>
+      <button id="themeBtn" class="btn btn-ghost" title="Cambiar tema">🌙</button>
+      <div class="menu">
+        <button id="exportBtn" class="btn btn-accent">⬇ Exportar</button>
+        <div class="menu-list" id="exportMenu">
+          <button data-export="png">🖼️ Imagen (PNG)</button>
+          <button data-export="pdf">📄 Documento (PDF)</button>
+          <button data-export="json">🧩 Datos (JSON)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== SUGGESTIONS ===================== -->
+  <div class="chips" id="chips">
+    <span class="chips-label">Prueba con:</span>
+    <button class="chip">App para pasear perros</button>
+    <button class="chip">Tienda online de café artesanal</button>
+    <button class="chip">Canal de YouTube de ciencia</button>
+    <button class="chip">Organizar una boda en la playa</button>
+    <button class="chip">Aprender a programar en 3 meses</button>
+    <button class="chip">Abrir un restaurante vegano</button>
+  </div>
+
+  <!-- ===================== BOARD ===================== -->
+  <main class="stage" id="stage">
+    <div class="board" id="board">
+      <svg class="links" id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="nodes" id="nodes"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty" id="empty">
+      <div class="empty-orb">🧠</div>
+      <h2>Da vida a tu idea</h2>
+      <p>Escribe cualquier idea arriba y la convertiremos en un tablero visual con objetivos, pasos, riesgos, herramientas, costos, prioridades y próximos pasos. Luego podrás <strong>editar los textos</strong>, <strong>añadir nodos y tarjetas</strong> o eliminar lo que no necesites.</p>
+      <button class="btn btn-primary btn-lg" id="emptyCta">✨ Empezar con un ejemplo</button>
+    </div>
+
+    <!-- Floating controls -->
+    <div class="zoom-controls">
+      <button id="zoomIn" title="Acercar">＋</button>
+      <button id="zoomReset" title="Ajustar a pantalla">⤢</button>
+      <button id="zoomOut" title="Alejar">－</button>
+    </div>
+
+    <div class="hud" id="hud" hidden>
+      <span class="hud-dot"></span>
+      <span id="hudText">Mapa listo</span>
+    </div>
+  </main>
+
+  <!-- ===================== TOAST ===================== -->
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- ===================== EXPORT OVERLAY ===================== -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="spinner"></div>
+    <p id="overlayText">Preparando exportación…</p>
+  </div>
+  <script>
+/* ==== generator.js ==== */
+/* ============================================================
+   Mapas Campo Digital — Motor de generación de ideas
+   Convierte texto libre en un mapa estructurado en español.
+   Sin dependencias externas.
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  /* ---------- utilidades de texto ---------- */
+  const STOPWORDS = new Set(
+    ("de la el los las un una unos unas y o u a en con por para que como del al se su sus " +
+      "es son mi mis tu tus nos me te lo le les este esta estos estas ese esa eso muy mas más " +
+      "sin sobre entre desde hasta cuando donde cual cuales quien quienes hacer crear app " +
+      "idea proyecto plataforma sistema solucion solución servicio")
+      .split(/\s+/)
+  );
+
+  function normalize(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function titleCase(str) {
+    return (str || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  }
+
+  function keywords(idea) {
+    const norm = normalize(idea);
+    const words = norm.match(/[a-z0-9áéíóúñ]{3,}/gi) || [];
+    const freq = {};
+    for (const w of words) {
+      if (STOPWORDS.has(w)) continue;
+      freq[w] = (freq[w] || 0) + 1;
+    }
+    return Object.keys(freq)
+      .sort((a, b) => freq[b] - freq[a])
+      .slice(0, 6);
+  }
+
+  /* ---------- detección de dominio ---------- */
+  const DOMAINS = [
+    {
+      id: "software",
+      label: "Software / App",
+      icon: "💻",
+      match: ["app", "aplicacion", "aplicación", "software", "web", "movil", "móvil", "android", "ios", "plataforma", "sistema", "saas", "api", "codigo", "código", "programa"],
+    },
+    {
+      id: "ecommerce",
+      label: "Tienda / E-commerce",
+      icon: "🛒",
+      match: ["tienda", "ecommerce", "vender", "venta", "productos", "catalogo", "catálogo", "online", "dropshipping", "marketplace", "comercio"],
+    },
+    {
+      id: "marketing",
+      label: "Marketing / Marca",
+      icon: "📣",
+      match: ["marketing", "marca", "campaña", "campana", "publicidad", "redes", "instagram", "tiktok", "seo", "branding", "leads", "clientes"],
+    },
+    {
+      id: "contenido",
+      label: "Contenido / Medios",
+      icon: "🎬",
+      match: ["youtube", "canal", "podcast", "video", "vídeo", "blog", "contenido", "streaming", "curso", "newsletter", "audiencia"],
+    },
+    {
+      id: "evento",
+      label: "Evento",
+      icon: "🎪",
+      match: ["evento", "boda", "fiesta", "conferencia", "feria", "concierto", "festival", "celebracion", "celebración", "reunion", "reunión"],
+    },
+    {
+      id: "educacion",
+      label: "Educación",
+      icon: "🎓",
+      match: ["curso", "escuela", "academia", "ensenar", "enseñar", "aprender", "formacion", "formación", "educacion", "educación", "estudiantes", "clases"],
+    },
+    {
+      id: "gastronomia",
+      label: "Gastronomía",
+      icon: "🍽️",
+      match: ["restaurante", "cafe", "café", "comida", "bar", "menu", "menú", "cocina", "food", "catering", "reposteria", "repostería"],
+    },
+    {
+      id: "salud",
+      label: "Salud / Bienestar",
+      icon: "🧘",
+      match: ["salud", "fitness", "gym", "gimnasio", "dieta", "nutricion", "nutrición", "wellness", "bienestar", "entrenamiento", "yoga", "clinica", "clínica"],
+    },
+    {
+      id: "personal",
+      label: "Meta personal",
+      icon: "🌱",
+      match: ["aprender", "habito", "hábito", "meta", "objetivo", "personal", "vida", "productividad", "ahorrar", "viaje", "leer"],
+    },
+  ];
+
+  function detectDomain(idea) {
+    const norm = normalize(idea);
+    let best = null;
+    let bestScore = 0;
+    for (const d of DOMAINS) {
+      let score = 0;
+      for (const m of d.match) {
+        if (norm.includes(normalize(m))) score++;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = d;
+      }
+    }
+    return best || { id: "negocio", label: "Negocio / General", icon: "🚀", match: [] };
+  }
+
+  /* ---------- plantillas por dominio ---------- */
+  // Cada plantilla recibe { idea, kw } y devuelve arrays.
+  const T = {
+    _generic(ctx) {
+      const foco = ctx.kwLabel;
+      return {
+        objetivos: [
+          `Definir con claridad el propósito de "${ctx.idea}" y a quién beneficia`,
+          `Alcanzar un primer resultado tangible relacionado con ${foco} en 30–60 días`,
+          `Medir el impacto con indicadores concretos (uso, ingresos o satisfacción)`,
+          `Construir una base sólida que permita escalar la idea con el tiempo`,
+        ],
+        pasos: [
+          { fase: "Fase 1 · Descubrir", texto: `Investigar el problema y validar la necesidad real de ${foco}` },
+          { fase: "Fase 1 · Descubrir", texto: "Analizar 3–5 alternativas o competidores existentes" },
+          { fase: "Fase 2 · Diseñar", texto: "Definir el alcance mínimo viable y bocetar la solución" },
+          { fase: "Fase 2 · Diseñar", texto: "Priorizar funciones clave y descartar lo accesorio" },
+          { fase: "Fase 3 · Construir", texto: "Desarrollar una versión de prueba (MVP)" },
+          { fase: "Fase 4 · Lanzar", texto: "Probar con usuarios reales y recoger feedback" },
+          { fase: "Fase 4 · Lanzar", texto: "Iterar, mejorar y comunicar el lanzamiento" },
+        ],
+        riesgos: [
+          { texto: "Falta de validación: construir algo que nadie necesita", nivel: "alto" },
+          { texto: "Alcance demasiado amplio que retrasa el lanzamiento", nivel: "alto" },
+          { texto: "Presupuesto o tiempo insuficiente", nivel: "medio" },
+          { texto: "Dependencia de una sola persona o herramienta clave", nivel: "medio" },
+          { texto: "Baja adopción inicial por comunicación débil", nivel: "bajo" },
+        ],
+        herramientas: [
+          { nombre: "Notion / Trello", desc: "Organizar tareas y documentación" },
+          { nombre: "Figma", desc: "Diseñar y prototipar la solución" },
+          { nombre: "Google Analytics", desc: "Medir uso e impacto" },
+          { nombre: "Canva", desc: "Crear materiales visuales y comunicación" },
+        ],
+        costos: [
+          { concepto: "Investigación y validación", estimado: "€0 – €200" },
+          { concepto: "Diseño y prototipo", estimado: "€100 – €800" },
+          { concepto: "Desarrollo del MVP", estimado: "€300 – €3.000" },
+          { concepto: "Marketing y lanzamiento", estimado: "€100 – €1.000" },
+        ],
+        prioridades: [
+          { texto: "Validar la necesidad antes de invertir", nivel: "alto" },
+          { texto: "Lanzar una versión mínima cuanto antes", nivel: "alto" },
+          { texto: "Definir métricas de éxito", nivel: "medio" },
+          { texto: "Automatizar tareas repetitivas", nivel: "bajo" },
+        ],
+        proximos: [
+          "Escribir en una frase el problema que resuelves",
+          "Hablar con 5 posibles usuarios esta semana",
+          "Crear un boceto o prototipo simple",
+          "Fijar una fecha objetivo para el primer lanzamiento",
+        ],
+      };
+    },
+
+    software(ctx) {
+      const g = T._generic(ctx);
+      g.herramientas = [
+        { nombre: "Figma", desc: "Diseño de interfaz y prototipo" },
+        { nombre: "React / Next.js", desc: "Frontend de la aplicación" },
+        { nombre: "Supabase / Firebase", desc: "Backend, base de datos y auth" },
+        { nombre: "GitHub", desc: "Control de versiones y CI/CD" },
+        { nombre: "Vercel", desc: "Despliegue y hosting" },
+      ];
+      g.pasos = [
+        { fase: "Fase 1 · Descubrir", texto: `Definir el problema que resuelve "${ctx.idea}" y el usuario objetivo` },
+        { fase: "Fase 1 · Descubrir", texto: "Mapear historias de usuario y funciones esenciales" },
+        { fase: "Fase 2 · Diseñar", texto: "Diseñar wireframes y flujo de la app en Figma" },
+        { fase: "Fase 2 · Diseñar", texto: "Elegir stack técnico y arquitectura" },
+        { fase: "Fase 3 · Construir", texto: "Desarrollar el MVP con las funciones core" },
+        { fase: "Fase 3 · Construir", texto: "Integrar autenticación, base de datos y pagos si aplica" },
+        { fase: "Fase 4 · Lanzar", texto: "Testear, desplegar y publicar la primera versión" },
+      ];
+      g.riesgos = [
+        { texto: "Sobre-ingeniería: construir funciones que nadie usa", nivel: "alto" },
+        { texto: "Deuda técnica que frena la evolución", nivel: "medio" },
+        { texto: "Problemas de seguridad y protección de datos", nivel: "alto" },
+        { texto: "Escalabilidad y costes de infraestructura", nivel: "medio" },
+        { texto: "Dependencia de servicios externos de terceros", nivel: "bajo" },
+      ];
+      g.costos = [
+        { concepto: "Diseño UX/UI", estimado: "€200 – €1.500" },
+        { concepto: "Desarrollo del MVP", estimado: "€1.000 – €8.000" },
+        { concepto: "Infraestructura / hosting (mensual)", estimado: "€0 – €150" },
+        { concepto: "Dominio y servicios", estimado: "€20 – €300 / año" },
+      ];
+      return g;
+    },
+
+    ecommerce(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Lanzar la tienda "${ctx.idea}" con un catálogo inicial atractivo`,
+        "Conseguir las primeras 10 ventas para validar el modelo",
+        "Optimizar la conversión y el ticket medio",
+        "Crear una base de clientes que repita compra",
+      ];
+      g.herramientas = [
+        { nombre: "Shopify / WooCommerce", desc: "Plataforma de la tienda" },
+        { nombre: "Stripe / PayPal", desc: "Pasarela de pagos" },
+        { nombre: "Meta Ads", desc: "Publicidad y captación" },
+        { nombre: "Klaviyo / Mailchimp", desc: "Email marketing" },
+      ];
+      g.costos = [
+        { concepto: "Inventario inicial", estimado: "€300 – €3.000" },
+        { concepto: "Plataforma e-commerce (mensual)", estimado: "€25 – €80" },
+        { concepto: "Publicidad de lanzamiento", estimado: "€200 – €1.500" },
+        { concepto: "Fotografía y branding", estimado: "€100 – €800" },
+      ];
+      g.riesgos = [
+        { texto: "Stock inmovilizado que no se vende", nivel: "alto" },
+        { texto: "Coste de adquisición mayor que el margen", nivel: "alto" },
+        { texto: "Logística y devoluciones complejas", nivel: "medio" },
+        { texto: "Alta competencia en precio", nivel: "medio" },
+      ];
+      return g;
+    },
+
+    marketing(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Aumentar la visibilidad de "${ctx.idea}" en el público objetivo`,
+        "Generar leads cualificados de forma constante",
+        "Construir una comunidad fiel alrededor de la marca",
+        "Mejorar la conversión de seguidor a cliente",
+      ];
+      g.herramientas = [
+        { nombre: "Meta Business Suite", desc: "Gestión de redes y anuncios" },
+        { nombre: "Canva", desc: "Creatividades y contenido visual" },
+        { nombre: "Google Analytics", desc: "Medir tráfico y conversión" },
+        { nombre: "Metricool / Later", desc: "Programación de publicaciones" },
+      ];
+      g.costos = [
+        { concepto: "Producción de contenido", estimado: "€100 – €1.000 / mes" },
+        { concepto: "Inversión en anuncios", estimado: "€150 – €2.000 / mes" },
+        { concepto: "Herramientas de gestión", estimado: "€0 – €80 / mes" },
+      ];
+      return g;
+    },
+
+    contenido(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Definir la propuesta y el nicho de "${ctx.idea}"`,
+        "Publicar con constancia y crear una biblioteca de contenido",
+        "Hacer crecer una audiencia comprometida",
+        "Diversificar ingresos (patrocinios, membresías, productos)",
+      ];
+      g.herramientas = [
+        { nombre: "CapCut / DaVinci", desc: "Edición de vídeo" },
+        { nombre: "Canva", desc: "Miniaturas y gráficos" },
+        { nombre: "Notion", desc: "Calendario editorial" },
+        { nombre: "TubeBuddy / VidIQ", desc: "SEO y analítica de contenido" },
+      ];
+      g.riesgos = [
+        { texto: "Inconstancia en la publicación", nivel: "alto" },
+        { texto: "Falta de identidad o nicho claro", nivel: "medio" },
+        { texto: "Dependencia del algoritmo de una plataforma", nivel: "medio" },
+        { texto: "Agotamiento creativo (burnout)", nivel: "medio" },
+      ];
+      return g;
+    },
+
+    evento(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Definir el propósito, formato y aforo de "${ctx.idea}"`,
+        "Cerrar fecha, lugar y presupuesto",
+        "Conseguir la asistencia objetivo",
+        "Garantizar una experiencia memorable y sin incidencias",
+      ];
+      g.pasos = [
+        { fase: "Fase 1 · Planificar", texto: "Definir objetivo, público y fecha" },
+        { fase: "Fase 1 · Planificar", texto: "Cerrar presupuesto y buscar el lugar" },
+        { fase: "Fase 2 · Organizar", texto: "Contratar proveedores (catering, sonido, decoración)" },
+        { fase: "Fase 2 · Organizar", texto: "Diseñar programa y logística" },
+        { fase: "Fase 3 · Promocionar", texto: "Difundir invitaciones y gestionar inscripciones" },
+        { fase: "Fase 4 · Ejecutar", texto: "Coordinar el día del evento y equipo" },
+        { fase: "Fase 4 · Ejecutar", texto: "Recoger feedback y cerrar cuentas" },
+      ];
+      g.herramientas = [
+        { nombre: "Eventbrite", desc: "Entradas e inscripciones" },
+        { nombre: "Trello", desc: "Checklist y logística" },
+        { nombre: "Canva", desc: "Invitaciones y señalética" },
+        { nombre: "Google Sheets", desc: "Presupuesto y proveedores" },
+      ];
+      g.costos = [
+        { concepto: "Lugar / alquiler", estimado: "€200 – €5.000" },
+        { concepto: "Catering", estimado: "€10 – €60 / persona" },
+        { concepto: "Decoración y ambientación", estimado: "€100 – €2.000" },
+        { concepto: "Promoción", estimado: "€50 – €500" },
+      ];
+      return g;
+    },
+
+    educacion(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Definir qué aprenderá el alumno con "${ctx.idea}"`,
+        "Estructurar un temario claro por módulos",
+        "Conseguir los primeros alumnos y validar el contenido",
+        "Lograr buenas valoraciones y finalización del curso",
+      ];
+      g.herramientas = [
+        { nombre: "Teachable / Hotmart", desc: "Plataforma de cursos" },
+        { nombre: "OBS / Loom", desc: "Grabación de clases" },
+        { nombre: "Canva", desc: "Materiales y presentaciones" },
+        { nombre: "Notion", desc: "Estructura y recursos del curso" },
+      ];
+      return g;
+    },
+
+    gastronomia(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Definir el concepto y la carta de "${ctx.idea}"`,
+        "Validar la propuesta con un menú de prueba",
+        "Alcanzar el punto de equilibrio mensual",
+        "Fidelizar clientes y generar recomendaciones",
+      ];
+      g.herramientas = [
+        { nombre: "TheFork / Cover Manager", desc: "Reservas" },
+        { nombre: "Glovo / Uber Eats", desc: "Delivery" },
+        { nombre: "TPV (Square/Ágora)", desc: "Cobros y caja" },
+        { nombre: "Instagram", desc: "Difusión y comunidad" },
+      ];
+      g.costos = [
+        { concepto: "Local y adecuación", estimado: "€2.000 – €40.000" },
+        { concepto: "Equipamiento de cocina", estimado: "€1.000 – €15.000" },
+        { concepto: "Materia prima inicial", estimado: "€500 – €3.000" },
+        { concepto: "Licencias y permisos", estimado: "€300 – €2.000" },
+      ];
+      g.riesgos = [
+        { texto: "Márgenes ajustados y desperdicio de comida", nivel: "alto" },
+        { texto: "Ubicación con poco tránsito", nivel: "alto" },
+        { texto: "Rotación de personal", nivel: "medio" },
+        { texto: "Normativa sanitaria estricta", nivel: "medio" },
+      ];
+      return g;
+    },
+
+    salud(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Definir el resultado de bienestar que aporta "${ctx.idea}"`,
+        "Crear un plan progresivo y sostenible",
+        "Conseguir adherencia y hábitos duraderos",
+        "Medir el progreso de forma objetiva",
+      ];
+      g.herramientas = [
+        { nombre: "Google Calendar", desc: "Planificar sesiones" },
+        { nombre: "MyFitnessPal", desc: "Seguimiento de nutrición" },
+        { nombre: "Notion", desc: "Registro de progreso" },
+        { nombre: "Instagram", desc: "Comunidad y motivación" },
+      ];
+      g.riesgos = [
+        { texto: "Falta de constancia y abandono", nivel: "alto" },
+        { texto: "Objetivos poco realistas", nivel: "medio" },
+        { texto: "Lesión o sobreentrenamiento", nivel: "medio" },
+        { texto: "Falta de seguimiento profesional", nivel: "bajo" },
+      ];
+      return g;
+    },
+
+    personal(ctx) {
+      const g = T._generic(ctx);
+      g.objetivos = [
+        `Definir con claridad qué significa lograr "${ctx.idea}"`,
+        "Dividir la meta en pequeños hitos medibles",
+        "Crear un hábito diario o semanal sostenible",
+        "Celebrar avances para mantener la motivación",
+      ];
+      g.herramientas = [
+        { nombre: "Notion / Todoist", desc: "Organizar objetivos y tareas" },
+        { nombre: "Habitica / Streaks", desc: "Seguimiento de hábitos" },
+        { nombre: "Google Calendar", desc: "Bloques de tiempo" },
+      ];
+      g.costos = [
+        { concepto: "Recursos o cursos", estimado: "€0 – €300" },
+        { concepto: "Herramientas / apps", estimado: "€0 – €10 / mes" },
+        { concepto: "Materiales", estimado: "€0 – €150" },
+      ];
+      g.riesgos = [
+        { texto: "Perder la motivación con el tiempo", nivel: "alto" },
+        { texto: "Metas demasiado grandes sin dividir", nivel: "medio" },
+        { texto: "Falta de tiempo o priorización", nivel: "medio" },
+      ];
+      return g;
+    },
+  };
+
+  /* ---------- definición de categorías (orden + estética) ---------- */
+  const CATEGORIES = [
+    { key: "objetivos", label: "Objetivos", icon: "🎯", color: "#3b82f6" },
+    { key: "pasos", label: "Pasos", icon: "🪜", color: "#8b5cf6" },
+    { key: "prioridades", label: "Prioridades", icon: "⭐", color: "#f59e0b" },
+    { key: "riesgos", label: "Riesgos", icon: "⚠️", color: "#ef4444" },
+    { key: "herramientas", label: "Herramientas", icon: "🛠️", color: "#10b981" },
+    { key: "costos", label: "Costos", icon: "💰", color: "#14b8a6" },
+    { key: "proximos", label: "Próximos pasos", icon: "🚀", color: "#ec4899" },
+  ];
+
+  /* ---------- generación principal ---------- */
+  function generate(ideaRaw) {
+    const idea = (ideaRaw || "").trim() || "Nueva idea";
+    const domain = detectDomain(idea);
+    const kw = keywords(idea);
+    const kwLabel = kw.length ? kw.slice(0, 2).join(" y ") : "tu proyecto";
+    const ctx = { idea: titleCase(idea), ideaRaw: idea, kw, kwLabel };
+
+    const builder = T[domain.id] || T._generic;
+    const data = builder(ctx);
+
+    // Normaliza cada categoría a { key, label, icon, color, items:[{text, badge}] }
+    const cats = CATEGORIES.map((c) => {
+      let items = [];
+      switch (c.key) {
+        case "objetivos":
+          items = (data.objetivos || []).map((t) => ({ text: t }));
+          break;
+        case "pasos":
+          items = (data.pasos || []).map((p) =>
+            typeof p === "string" ? { text: p } : { text: p.texto, tag: p.fase }
+          );
+          break;
+        case "riesgos":
+          items = (data.riesgos || []).map((r) => ({ text: r.texto, badge: r.nivel }));
+          break;
+        case "herramientas":
+          items = (data.herramientas || []).map((h) => ({ text: h.nombre, sub: h.desc }));
+          break;
+        case "costos":
+          items = (data.costos || []).map((c2) => ({ text: c2.concepto, badge: c2.estimado, badgeType: "money" }));
+          break;
+        case "prioridades":
+          items = (data.prioridades || []).map((p) => ({ text: p.texto, badge: p.nivel }));
+          break;
+        case "proximos":
+          items = (data.proximos || []).map((t) => ({ text: t }));
+          break;
+      }
+      return { ...c, items };
+    });
+
+    return {
+      idea: ctx.idea,
+      domain: { id: domain.id, label: domain.label, icon: domain.icon },
+      keywords: kw,
+      categories: cats,
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  global.IdeaEngine = { generate, detectDomain, keywords, CATEGORIES, DOMAINS };
+})(window);
+
+
+/* ==== svgExport.js ==== */
+/* ============================================================
+   Mapas Campo Digital — Constructor de SVG para exportación
+   Reconstruye el mapa como SVG nativo (texto, rects, gradientes)
+   para obtener exportaciones nítidas y 100% offline.
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  const FONT = '600 13.5px "Inter", Arial, sans-serif';
+  const measurer = document.createElement("canvas").getContext("2d");
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function wrap(text, maxWidth, font) {
+    measurer.font = font;
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (measurer.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  const PALETTE = {
+    dark: { bg: "#0b1020", card: "#141b33", border: "rgba(255,255,255,0.12)", text: "#eaf0ff", dim: "#97a3c4", chipBg: "rgba(127,130,170,0.14)" },
+    light: { bg: "#eef1fb", card: "#ffffff", border: "rgba(20,30,70,0.12)", text: "#10162e", dim: "#5a6488", chipBg: "rgba(20,30,70,0.06)" },
+  };
+
+  const BADGE_COLORS = {
+    alto: ["rgba(239,68,68,0.2)", "#ef4444", "#b91c1c"],
+    medio: ["rgba(245,158,11,0.2)", "#f59e0b", "#b45309"],
+    bajo: ["rgba(16,185,129,0.2)", "#10b981", "#047857"],
+    money: ["rgba(20,184,166,0.2)", "#14b8a6", "#0f766e"],
+  };
+
+  // Devuelve { height } y dibuja items dentro; usado dos veces (medir + dibujar)
+  function layoutCategory(cat, x, y, draw) {
+    const W = 288;
+    const headerH = 52;
+    const pad = 12;
+    let cy = y + headerH + pad;
+    const out = [];
+
+    for (const it of cat.items) {
+      const itemX = x + pad;
+      const itemW = W - pad * 2;
+      const innerPad = 11;
+      const textW = itemW - innerPad * 2 - 16; // dot + gap
+      let itH = innerPad * 2;
+      const parts = [];
+
+      if (it.tag) {
+        parts.push({ type: "tag", text: it.tag });
+        itH += 20;
+      }
+      const lines = wrap(it.text, textW, FONT);
+      parts.push({ type: "lines", lines });
+      itH += lines.length * 18;
+      if (it.sub) {
+        const subLines = wrap(it.sub, textW, '400 12px "Inter", Arial, sans-serif');
+        parts.push({ type: "sub", lines: subLines });
+        itH += subLines.length * 16 + 2;
+      }
+      if (it.badge) {
+        parts.push({ type: "badge", text: it.badge, badgeType: it.badgeType || it.badge });
+      }
+
+      out.push({ x: itemX, y: cy, w: itemW, h: itH, parts, item: it });
+      cy += itH + 8;
+    }
+
+    const totalH = cy - y - 8 + pad;
+    if (draw) return { height: totalH, items: out };
+    return { height: totalH };
+  }
+
+  function buildSVG(state, theme) {
+    const pal = PALETTE[theme === "light" ? "light" : "dark"];
+    const nodes = state.nodes;
+    const center = nodes.find((n) => n.type === "center");
+    const cats = nodes.filter((n) => n.type === "category");
+
+    // Pre-calcula alturas de categorías
+    const catLayout = {};
+    for (const c of cats) {
+      catLayout[c.id] = layoutCategory(c.data, c.x, c.y, true);
+    }
+    const centerH = 190;
+
+    // Bounding box
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    function bump(x, y, w, h) {
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x + w); maxY = Math.max(maxY, y + h);
+    }
+    bump(center.x, center.y, 300, centerH);
+    for (const c of cats) bump(c.x, c.y, 288, catLayout[c.id].height);
+
+    const PAD = 90;
+    minX -= PAD; minY -= PAD - 30; maxX += PAD; maxY += PAD;
+    const W = maxX - minX;
+    const H = maxY - minY;
+
+    const parts = [];
+    parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${minX} ${minY} ${W} ${H}" font-family="Inter, Arial, sans-serif">`);
+
+    // Defs: gradientes
+    parts.push("<defs>");
+    parts.push(`<linearGradient id="gCenter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5efc"/><stop offset="1" stop-color="#a855f7"/></linearGradient>`);
+    for (const c of cats) {
+      const [c1, c2] = shade(c.data.color);
+      parts.push(`<linearGradient id="g${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`);
+    }
+    parts.push(`<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="rgba(0,0,0,0.35)"/></filter>`);
+    parts.push("</defs>");
+
+    // Fondo
+    parts.push(`<rect x="${minX}" y="${minY}" width="${W}" height="${H}" fill="${pal.bg}"/>`);
+    // patrón sutil de puntos
+    parts.push(`<g opacity="0.5">`);
+    for (let gx = minX; gx < maxX; gx += 34) {
+      parts.push(`<line x1="${gx}" y1="${minY}" x2="${gx}" y2="${maxY}" stroke="${pal.border}" stroke-width="0.5"/>`);
+    }
+    parts.push(`</g>`);
+
+    // Conexiones center -> categorías
+    const cCx = center.x + 150, cCy = center.y + centerH / 2;
+    for (const c of cats) {
+      const tCx = c.x + 144, tCy = c.y + 26;
+      const mx = (cCx + tCx) / 2;
+      parts.push(`<path d="M ${cCx} ${cCy} C ${mx} ${cCy}, ${mx} ${tCy}, ${tCx} ${tCy}" fill="none" stroke="${c.data.color}" stroke-width="2.5" opacity="0.55"/>`);
+      parts.push(`<circle cx="${tCx}" cy="${tCy}" r="4" fill="${c.data.color}"/>`);
+    }
+
+    // Nodo central
+    parts.push(`<g filter="url(#soft)">`);
+    parts.push(roundRect(center.x, center.y, 300, centerH, 18, "url(#gCenter)"));
+    parts.push(`<text x="${center.x + 22}" y="${center.y + 34}" fill="rgba(255,255,255,0.85)" font-size="11" font-weight="700" letter-spacing="2">IDEA CENTRAL</text>`);
+    const titleLines = wrap(center.data.idea, 256, '800 21px Inter, Arial');
+    titleLines.slice(0, 3).forEach((ln, i) => {
+      parts.push(`<text x="${center.x + 22}" y="${center.y + 64 + i * 26}" fill="#fff" font-size="21" font-weight="800">${esc(ln)}</text>`);
+    });
+    const domY = center.y + 64 + Math.min(titleLines.length, 3) * 26 + 6;
+    parts.push(roundRect(center.x + 22, domY, textWidth(`${center.data.domain.icon} ${center.data.domain.label}`, 12.5) + 24, 26, 13, "rgba(255,255,255,0.18)"));
+    parts.push(`<text x="${center.x + 34}" y="${domY + 17}" fill="#fff" font-size="12.5" font-weight="600">${esc(center.data.domain.icon + "  " + center.data.domain.label)}</text>`);
+    parts.push(`</g>`);
+
+    // Nodos de categoría
+    for (const c of cats) {
+      const lay = layoutCategory(c.data, c.x, c.y, true);
+      const h = lay.height;
+      parts.push(`<g filter="url(#soft)">`);
+      parts.push(roundRect(c.x, c.y, 288, h, 18, pal.card));
+      parts.push(`<rect x="${c.x}" y="${c.y}" width="288" height="1" fill="${pal.border}"/>`);
+      // header
+      parts.push(clipHeader(c.x, c.y, 288, 52, 18, `url(#g${c.id})`));
+      parts.push(roundRect(c.x + 12, c.y + 9, 34, 34, 10, "rgba(255,255,255,0.22)"));
+      parts.push(`<text x="${c.x + 29}" y="${c.y + 32}" text-anchor="middle" font-size="18">${esc(c.data.icon)}</text>`);
+      parts.push(`<text x="${c.x + 56}" y="${c.y + 32}" fill="#fff" font-size="15" font-weight="700">${esc(c.data.label)}</text>`);
+      // count
+      const cntW = 30;
+      parts.push(roundRect(c.x + 288 - cntW - 14, c.y + 16, cntW, 20, 10, "rgba(0,0,0,0.22)"));
+      parts.push(`<text x="${c.x + 288 - cntW / 2 - 14}" y="${c.y + 30}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${c.data.items.length}</text>`);
+
+      // items
+      for (const it of lay.items) {
+        parts.push(roundRect(it.x, it.y, it.w, it.h, 11, pal.chipBg));
+        parts.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="11" fill="none" stroke="${pal.border}" stroke-width="1"/>`);
+        // dot
+        parts.push(`<circle cx="${it.x + 15}" cy="${it.y + 17}" r="4" fill="${c.data.color}"/>`);
+        let ty = it.y + 11;
+        const tx = it.x + 27;
+        for (const p of it.parts) {
+          if (p.type === "tag") {
+            const tw = textWidth(p.text, 10.5) + 14;
+            parts.push(roundRect(tx, ty + 2, tw, 16, 5, pal.chipBg));
+            parts.push(`<text x="${tx + 7}" y="${ty + 14}" fill="${pal.dim}" font-size="10.5" font-weight="700">${esc(p.text)}</text>`);
+            ty += 20;
+          } else if (p.type === "lines") {
+            p.lines.forEach((ln) => {
+              ty += 15;
+              parts.push(`<text x="${tx}" y="${ty}" fill="${pal.text}" font-size="13.5" font-weight="600">${esc(ln)}</text>`);
+            });
+          } else if (p.type === "sub") {
+            ty += 2;
+            p.lines.forEach((ln) => {
+              ty += 15;
+              parts.push(`<text x="${tx}" y="${ty}" fill="${pal.dim}" font-size="12">${esc(ln)}</text>`);
+            });
+          } else if (p.type === "badge") {
+            const bc = BADGE_COLORS[p.badgeType] || BADGE_COLORS.money;
+            const label = p.text;
+            const bw = textWidth(label, 10.5) + 16;
+            parts.push(roundRect(it.x + it.w - bw - 10, it.y + 9, bw, 18, 9, bc[0]));
+            parts.push(`<text x="${it.x + it.w - bw / 2 - 10}" y="${it.y + 21}" text-anchor="middle" fill="${bc[2]}" font-size="10.5" font-weight="800">${esc(label)}</text>`);
+          }
+        }
+      }
+      parts.push(`</g>`);
+    }
+
+    // Marca de agua / título
+    parts.push(`<text x="${minX + 26}" y="${maxY - 26}" fill="${pal.dim}" font-size="13" font-weight="700">🗺️  Mapas Campo Digital</text>`);
+    parts.push(`<text x="${maxX - 26}" y="${maxY - 26}" text-anchor="end" fill="${pal.dim}" font-size="11">${new Date().toLocaleDateString("es-ES")}</text>`);
+
+    parts.push("</svg>");
+    return { svg: parts.join(""), width: W, height: H };
+  }
+
+  /* helpers */
+  function textWidth(text, size) {
+    measurer.font = `700 ${size}px Inter, Arial`;
+    return measurer.measureText(String(text)).width;
+  }
+  function roundRect(x, y, w, h, r, fill) {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ry="${r}" fill="${fill}"/>`;
+  }
+  function clipHeader(x, y, w, h, r, fill) {
+    // header con esquinas superiores redondeadas
+    return `<path d="M ${x} ${y + r} A ${r} ${r} 0 0 1 ${x + r} ${y} L ${x + w - r} ${y} A ${r} ${r} 0 0 1 ${x + w} ${y + r} L ${x + w} ${y + h} L ${x} ${y + h} Z" fill="${fill}"/>`;
+  }
+  function shade(hex) {
+    // devuelve [color, versión ligeramente más oscura] para gradiente
+    return [hex, darken(hex, 0.15)];
+  }
+  function darken(hex, amt) {
+    const h = hex.replace("#", "");
+    const n = parseInt(h.length === 3 ? h.replace(/(.)/g, "$1$1") : h, 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.round(r * (1 - amt)));
+    g = Math.max(0, Math.round(g * (1 - amt)));
+    b = Math.max(0, Math.round(b * (1 - amt)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  global.SvgExport = { buildSVG };
+})(window);
+
+
+/* ==== export.js ==== */
+/* ============================================================
+   Mapas Campo Digital — Exportación (PNG, PDF, JSON)
+   Sin dependencias externas. PDF construido a mano (JPEG/DCTDecode).
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  function svgToImage(svg, w, h) {
+    return new Promise((resolve, reject) => {
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = (e) => { URL.revokeObjectURL(url); reject(new Error("No se pudo renderizar el SVG")); };
+      img.width = w; img.height = h;
+      img.src = url;
+    });
+  }
+
+  async function renderCanvas(state, theme, scale) {
+    const { svg, width, height } = SvgExport.buildSVG(state, theme);
+    const img = await svgToImage(svg, width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const ctx = canvas.getContext("2d");
+    // fondo por si el JPEG no soporta alpha
+    ctx.fillStyle = theme === "light" ? "#eef1fb" : "#0b1020";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return { canvas, width, height };
+  }
+
+  function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+  }
+
+  function slug(s) {
+    return (s || "mapa").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "mapa";
+  }
+
+  /* ---------- PNG ---------- */
+  async function toPNG(state, theme) {
+    const { canvas } = await renderCanvas(state, theme, 2);
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        download(blob, `mapa-${slug(state.nodes[0].data.idea)}.png`);
+        resolve();
+      }, "image/png");
+    });
+  }
+
+  /* ---------- PDF (JPEG embebido, DCTDecode) ---------- */
+  function dataURLToBytes(dataURL) {
+    const base64 = dataURL.split(",")[1];
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function toPDF(state, theme) {
+    const { canvas, width, height } = await renderCanvas(state, theme, 2);
+    const jpegDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    const jpeg = dataURLToBytes(jpegDataUrl);
+
+    // Página en puntos: usamos las dimensiones lógicas del SVG (1px ≈ 1pt)
+    const pw = Math.round(width);
+    const ph = Math.round(height);
+    const iw = canvas.width;
+    const ih = canvas.height;
+
+    const enc = (s) => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 0xff; return b; };
+
+    const chunks = [];
+    const offsets = [];
+    let pos = 0;
+    function push(part) {
+      const bytes = typeof part === "string" ? enc(part) : part;
+      chunks.push(bytes); pos += bytes.length;
+    }
+    function obj(n, body) {
+      offsets[n] = pos;
+      push(`${n} 0 obj\n`); push(body); push("\nendobj\n");
+    }
+
+    push("%PDF-1.3\n%\xE2\xE3\xCF\xD3\n");
+
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+
+    // Imagen
+    offsets[4] = pos;
+    push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+    push(jpeg);
+    push("\nendstream\nendobj\n");
+
+    // Contenido: dibuja la imagen ocupando toda la página
+    const content = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
+    obj(5, `<< /Length ${content.length} >>\nstream\n${content}endstream`);
+
+    // xref
+    const xrefPos = pos;
+    const count = 6;
+    let xref = `xref\n0 ${count}\n0000000000 65535 f \n`;
+    for (let i = 1; i < count; i++) {
+      xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    push(xref);
+    push(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+    const blob = new Blob(chunks, { type: "application/pdf" });
+    download(blob, `mapa-${slug(state.nodes[0].data.idea)}.pdf`);
+  }
+
+  /* ---------- JSON ---------- */
+  function toJSON(state) {
+    const data = {
+      app: "Mapas Campo Digital",
+      idea: state.nodes[0].data.idea,
+      generated: new Date().toISOString(),
+      map: state.nodes.map((n) => ({ type: n.type, x: Math.round(n.x), y: Math.round(n.y), data: n.data })),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    download(blob, `mapa-${slug(state.nodes[0].data.idea)}.json`);
+  }
+
+  global.Exporter = { toPNG, toPDF, toJSON };
+})(window);
+
+
+/* ==== board.js ==== */
+/* ============================================================
+   Mapas Campo Digital — Tablero interactivo
+   Nodos arrastrables, paneo, zoom y conexiones SVG en vivo.
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const CENTER_X = 1900, CENTER_Y = 1300;
+
+  const Board = {
+    stage: null, board: null, nodesEl: null, linksEl: null,
+    state: { nodes: [] },
+    zoom: 1, panX: 0, panY: 0,
+    _z: 0,
+
+    init() {
+      this.stage = document.getElementById("stage");
+      this.board = document.getElementById("board");
+      this.nodesEl = document.getElementById("nodes");
+      this.linksEl = document.getElementById("links");
+      this._bindPan();
+    },
+
+    /* ---------- construir mapa desde datos ---------- */
+    render(map) {
+      this.state.nodes = [];
+      this.nodesEl.innerHTML = "";
+      this.linksEl.innerHTML = "";
+
+      // Nodo central
+      this.state.nodes.push({ id: "center", type: "center", x: 0, y: 0, data: map });
+      // Categorías
+      map.categories.forEach((c) => {
+        this.state.nodes.push({ id: "cat-" + c.key, type: "category", x: 0, y: 0, data: c });
+      });
+
+      // Crear DOM
+      for (const n of this.state.nodes) {
+        const el = n.type === "center" ? this._centerEl(n) : this._categoryEl(n);
+        n.el = el;
+        this.nodesEl.appendChild(el);
+      }
+
+      // Medir y posicionar
+      requestAnimationFrame(() => {
+        this._measure();
+        this._layout();
+        this._applyAll();
+        this.drawLinks();
+        this.fit(true);
+      });
+    },
+
+    _measure() {
+      for (const n of this.state.nodes) {
+        n.w = n.el.offsetWidth;
+        n.h = n.el.offsetHeight;
+      }
+    },
+
+    _layout() {
+      const center = this.state.nodes.find((n) => n.type === "center");
+      const cats = this.state.nodes.filter((n) => n.type === "category");
+      center.x = CENTER_X - center.w / 2;
+      center.y = CENTER_Y - center.h / 2;
+
+      const leftKeys = ["objetivos", "prioridades", "riesgos"];
+      const left = [], right = [];
+      cats.forEach((c) => (leftKeys.includes(c.data.key) ? left : right).push(c));
+
+      const GAP = 30;
+      const colGapX = 380;
+      layoutColumn.call(this, left, CENTER_X - colGapX - 288, -1);
+      layoutColumn.call(this, right, CENTER_X + colGapX, 1);
+
+      function layoutColumn(col, x, dir) {
+        const total = col.reduce((s, n) => s + n.h, 0) + GAP * (col.length - 1);
+        let y = CENTER_Y - total / 2;
+        for (const n of col) {
+          n.x = x;
+          n.y = y;
+          y += n.h + GAP;
+        }
+      }
+    },
+
+    _applyAll() {
+      for (const n of this.state.nodes) this._apply(n);
+    },
+    _apply(n) {
+      n.el.style.left = n.x + "px";
+      n.el.style.top = n.y + "px";
+    },
+
+    /* ---------- nodo central ---------- */
+    _centerEl(n) {
+      const m = n.data;
+      const el = document.createElement("div");
+      el.className = "node node-center";
+      const kw = (m.keywords || []).slice(0, 4).map((k) => `<span>#${k}</span>`).join("");
+      el.innerHTML =
+        `<div class="center-pad" data-drag>
+          <div class="center-tag">Idea central</div>
+          <h2>${escapeHtml(m.idea)}</h2>
+          <span class="center-domain">${m.domain.icon} ${escapeHtml(m.domain.label)}</span>
+          ${kw ? `<div class="kw">${kw}</div>` : ""}
+        </div>`;
+      this._makeDraggable(n, el.querySelector("[data-drag]"));
+      return el;
+    },
+
+    /* ---------- nodo de categoría ---------- */
+    _categoryEl(n) {
+      const c = n.data;
+      const el = document.createElement("div");
+      el.className = "node node-cat";
+      el.style.setProperty("--c1", c.color);
+      el.style.setProperty("--c2", shade(c.color));
+
+      const head = document.createElement("div");
+      head.className = "cat-head";
+      head.setAttribute("data-drag", "");
+      head.innerHTML =
+        `<div class="cat-ico">${c.icon}</div>
+         <div class="cat-title" contenteditable="true" spellcheck="false" title="Clic para editar">${escapeHtml(c.label)}</div>
+         <div class="cat-count">${c.items.length}</div>
+         <button class="cat-toggle" title="Contraer/expandir">–</button>
+         <button class="cat-del" title="Eliminar nodo">✕</button>`;
+
+      const body = document.createElement("div");
+      body.className = "cat-body";
+      c.items.forEach((it) => body.appendChild(this._itemEl(n, it)));
+      const addBtn = document.createElement("button");
+      addBtn.className = "cat-add";
+      addBtn.innerHTML = "＋ Añadir tarjeta";
+      addBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      addBtn.addEventListener("click", (e) => { e.stopPropagation(); this.addItem(n); });
+      body.appendChild(addBtn);
+
+      el.appendChild(head);
+      el.appendChild(body);
+
+      // título editable → actualiza datos
+      const titleEl = head.querySelector(".cat-title");
+      titleEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+      titleEl.addEventListener("input", () => { c.label = titleEl.textContent.trim(); });
+      titleEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); titleEl.blur(); } });
+
+      // toggle contraer
+      const toggle = head.querySelector(".cat-toggle");
+      toggle.addEventListener("pointerdown", (e) => e.stopPropagation());
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        el.classList.toggle("collapsed");
+        toggle.textContent = el.classList.contains("collapsed") ? "+" : "–";
+        requestAnimationFrame(() => { n.h = el.offsetHeight; this.drawLinks(); });
+      });
+
+      // eliminar nodo
+      const del = head.querySelector(".cat-del");
+      del.addEventListener("pointerdown", (e) => e.stopPropagation());
+      del.addEventListener("click", (e) => { e.stopPropagation(); this.deleteNode(n); });
+
+      this._makeDraggable(n, head);
+      return el;
+    },
+
+    _itemEl(n, it) {
+      const c = n.data;
+      const el = document.createElement("div");
+      el.className = "item";
+      el.style.setProperty("--c1", c.color);
+      el.style.setProperty("--c2", shade(c.color));
+
+      const badge = it.badge
+        ? `<span class="badge ${it.badgeType === "money" ? "money" : normBadge(it.badge)}">${escapeHtml(it.badge)}</span>`
+        : "";
+      el.innerHTML =
+        `<span class="item-dot"></span>
+         <div class="item-main">
+           ${it.tag ? `<span class="item-tag">${escapeHtml(it.tag)}</span>` : ""}
+           <div class="item-text" contenteditable="true" spellcheck="false">${escapeHtml(it.text)}</div>
+           ${it.sub ? `<div class="item-sub">${escapeHtml(it.sub)}</div>` : ""}
+         </div>
+         ${badge}
+         <button class="item-del" title="Eliminar tarjeta">✕</button>`;
+
+      const textEl = el.querySelector(".item-text");
+      textEl.addEventListener("input", () => {
+        it.text = textEl.textContent.trim();
+        if (this._h(n)) this.drawLinks();
+      });
+      el.querySelector(".item-del").addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.deleteItem(n, it, el);
+      });
+      return el;
+    },
+
+    /* ---------- añadir / eliminar nodos e items ---------- */
+    _h(n) { const h = n.el.offsetHeight; if (h !== n.h) { n.h = h; return true; } return false; },
+    _recount(n) {
+      const cnt = n.el.querySelector(".cat-count");
+      if (cnt) cnt.textContent = n.data.items.length;
+    },
+
+    addItem(n) {
+      const it = { text: "Nueva tarjeta" };
+      n.data.items.push(it);
+      const addBtn = n.el.querySelector(".cat-add");
+      const itemEl = this._itemEl(n, it);
+      n.el.querySelector(".cat-body").insertBefore(itemEl, addBtn);
+      this._recount(n);
+      requestAnimationFrame(() => {
+        this._h(n); this.drawLinks();
+        const t = itemEl.querySelector(".item-text");
+        t.focus();
+        const r = document.createRange(); r.selectNodeContents(t);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      });
+    },
+
+    deleteItem(n, it, el) {
+      const i = n.data.items.indexOf(it);
+      if (i > -1) n.data.items.splice(i, 1);
+      el.remove();
+      this._recount(n);
+      requestAnimationFrame(() => { this._h(n); this.drawLinks(); });
+    },
+
+    deleteNode(n) {
+      const i = this.state.nodes.indexOf(n);
+      if (i > -1) this.state.nodes.splice(i, 1);
+      n.el.style.transition = "opacity .2s, transform .2s";
+      n.el.style.opacity = "0";
+      n.el.style.transform = "scale(.85)";
+      setTimeout(() => { n.el.remove(); this.drawLinks(); }, 200);
+    },
+
+    addCategory(opts) {
+      opts = opts || {};
+      const palette = ["#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#10b981", "#14b8a6", "#ec4899", "#0ea5e9", "#84cc16"];
+      const color = opts.color || palette[Math.floor(Math.random() * palette.length)];
+      const c = {
+        key: "custom-" + Date.now(),
+        label: opts.label || "Nuevo nodo",
+        icon: opts.icon || "📌",
+        color,
+        items: opts.items || [{ text: "Escribe aquí tu primera idea…" }],
+        custom: true,
+      };
+      const node = { id: c.key, type: "category", x: 0, y: 0, data: c };
+      this.state.nodes.push(node);
+      node.el = this._categoryEl(node);
+      this.nodesEl.appendChild(node.el);
+
+      requestAnimationFrame(() => {
+        node.w = node.el.offsetWidth;
+        node.h = node.el.offsetHeight;
+        // coloca el nodo en un hueco a la derecha del centro, desplazado
+        const center = this.state.nodes.find((x) => x.type === "center");
+        const nCustom = this.state.nodes.filter((x) => x.data && x.data.custom).length;
+        node.x = (center ? center.x + center.w + 420 : CENTER_X + 500);
+        node.y = (center ? center.y : CENTER_Y) + (nCustom - 1) * (node.h + 30) - node.h / 2 + center.h / 2;
+        this._apply(node);
+        this.drawLinks();
+        const t = node.el.querySelector(".cat-title");
+        if (t) {
+          t.focus();
+          const r = document.createRange(); r.selectNodeContents(t);
+          const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        }
+      });
+      return node;
+    },
+
+    /* ---------- arrastre de nodos ---------- */
+    _makeDraggable(n, handle) {
+      handle.style.touchAction = "none";
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target.closest('.cat-toggle, .cat-del, [contenteditable="true"]')) return;
+        e.stopPropagation();
+        n.el.classList.add("dragging");
+        n.el.style.zIndex = ++this._z + 10;
+        const startX = e.clientX, startY = e.clientY;
+        const ox = n.x, oy = n.y;
+        handle.setPointerCapture(e.pointerId);
+
+        const move = (ev) => {
+          n.x = ox + (ev.clientX - startX) / this.zoom;
+          n.y = oy + (ev.clientY - startY) / this.zoom;
+          this._apply(n);
+          if (!this._raf) this._raf = requestAnimationFrame(() => { this.drawLinks(); this._raf = null; });
+        };
+        const up = () => {
+          n.el.classList.remove("dragging");
+          handle.removeEventListener("pointermove", move);
+          handle.removeEventListener("pointerup", up);
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", up);
+      });
+    },
+
+    /* ---------- conexiones ---------- */
+    drawLinks() {
+      const center = this.state.nodes.find((n) => n.type === "center");
+      if (!center) return;
+      const cx = center.x + center.w / 2;
+      const cy = center.y + center.h / 2;
+      let out = "";
+      for (const n of this.state.nodes) {
+        if (n.type !== "category") continue;
+        const onLeft = n.x + n.w / 2 < cx;
+        const tx = onLeft ? n.x + n.w : n.x;
+        const ty = n.y + 26;
+        const sx = onLeft ? center.x : center.x + center.w;
+        const sy = cy;
+        const mx = (sx + tx) / 2;
+        out +=
+          `<path d="M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}" fill="none" stroke="${n.data.color}" stroke-width="2.5" opacity="0.5"/>` +
+          `<circle cx="${tx}" cy="${ty}" r="4.5" fill="${n.data.color}"/>` +
+          `<circle cx="${sx}" cy="${sy}" r="3" fill="${n.data.color}" opacity="0.6"/>`;
+      }
+      this.linksEl.innerHTML = out;
+    },
+
+    /* ---------- paneo ---------- */
+    _bindPan() {
+      let panning = false, sx = 0, sy = 0, opx = 0, opy = 0;
+      this.stage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".node")) return;
+        panning = true; this.stage.classList.add("panning");
+        sx = e.clientX; sy = e.clientY; opx = this.panX; opy = this.panY;
+        this.stage.setPointerCapture(e.pointerId);
+      });
+      this.stage.addEventListener("pointermove", (e) => {
+        if (!panning) return;
+        this.panX = opx + (e.clientX - sx);
+        this.panY = opy + (e.clientY - sy);
+        this._applyTransform();
+      });
+      const stop = () => { panning = false; this.stage.classList.remove("panning"); };
+      this.stage.addEventListener("pointerup", stop);
+      this.stage.addEventListener("pointercancel", stop);
+
+      // rueda para zoom
+      this.stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = this.stage.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        this._zoomAt(mx, my, factor);
+      }, { passive: false });
+    },
+
+    _applyTransform() {
+      this.board.style.transform = `translate(${this.panX}px, ${this.panY}px) scale(${this.zoom})`;
+    },
+
+    _zoomAt(mx, my, factor) {
+      const newZoom = clamp(this.zoom * factor, 0.25, 2.2);
+      const k = newZoom / this.zoom;
+      this.panX = mx - (mx - this.panX) * k;
+      this.panY = my - (my - this.panY) * k;
+      this.zoom = newZoom;
+      this._applyTransform();
+    },
+
+    zoomBy(factor) {
+      const rect = this.stage.getBoundingClientRect();
+      this._zoomAt(rect.width / 2, rect.height / 2, factor);
+    },
+
+    fit(instant) {
+      if (!this.state.nodes.length) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const n of this.state.nodes) {
+        minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + n.w); maxY = Math.max(maxY, n.y + n.h);
+      }
+      const pad = 80;
+      const bw = maxX - minX + pad * 2, bh = maxY - minY + pad * 2;
+      const rect = this.stage.getBoundingClientRect();
+      const z = clamp(Math.min(rect.width / bw, rect.height / bh), 0.25, 1.4);
+      this.zoom = z;
+      this.panX = (rect.width - bw * z) / 2 - (minX - pad) * z;
+      this.panY = (rect.height - bh * z) / 2 - (minY - pad) * z;
+      if (!instant) this.board.style.transition = "transform .5s cubic-bezier(.2,.8,.2,1)";
+      this._applyTransform();
+      if (!instant) setTimeout(() => (this.board.style.transition = ""), 520);
+    },
+
+    getState() { return this.state; },
+    getTheme() { return document.documentElement.getAttribute("data-theme") || "dark"; },
+  };
+
+  /* helpers */
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function normBadge(b) {
+    const n = String(b).toLowerCase();
+    if (n.includes("alt")) return "alto";
+    if (n.includes("med")) return "medio";
+    if (n.includes("baj")) return "bajo";
+    return "medio";
+  }
+  function shade(hex) {
+    const h = hex.replace("#", "");
+    const n = parseInt(h.length === 3 ? h.replace(/(.)/g, "$1$1") : h, 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.round(r * 0.82); g = Math.round(g * 0.82); b = Math.round(b * 0.82);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  global.Board = Board;
+})(window);
+
+
+/* ==== app.js ==== */
+/* ============================================================
+   Mapas Campo Digital — Orquestación de la interfaz
+   ============================================================ */
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  let hasMap = false;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    Board.init();
+
+    const input = $("ideaInput");
+    const empty = $("empty");
+    const hud = $("hud");
+
+    /* ---- generar ---- */
+    function generate(text) {
+      const idea = (text != null ? text : input.value).trim();
+      if (!idea) {
+        toast("✏️ Escribe una idea para empezar");
+        input.focus();
+        return;
+      }
+      input.value = idea;
+      const map = IdeaEngine.generate(idea);
+      empty.hidden = true;
+      Board.render(map);
+      hasMap = true;
+      hud.hidden = false;
+      $("hudText").textContent = `${map.domain.icon} ${map.domain.label} · ${map.categories.length} categorías`;
+      toast("✨ Mapa generado");
+    }
+
+    $("generateBtn").addEventListener("click", () => generate());
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") generate(); });
+
+    $("emptyCta").addEventListener("click", () => {
+      const samples = [
+        "App para pasear perros",
+        "Tienda online de café artesanal",
+        "Canal de YouTube de ciencia",
+        "Lanzar un podcast sobre finanzas personales",
+      ];
+      generate(samples[Math.floor(Math.random() * samples.length)]);
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => generate(chip.textContent));
+    });
+
+    /* ---- tema ---- */
+    $("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      $("themeBtn").textContent = next === "light" ? "☀️" : "🌙";
+    });
+
+    /* ---- zoom ---- */
+    $("zoomIn").addEventListener("click", () => Board.zoomBy(1.18));
+    $("zoomOut").addEventListener("click", () => Board.zoomBy(0.85));
+    $("zoomReset").addEventListener("click", () => Board.fit());
+
+    /* ---- añadir nodo manual ---- */
+    $("addNodeBtn").addEventListener("click", () => {
+      if (!hasMap) { toast("⚠️ Primero genera un mapa"); return; }
+      Board.addCategory();
+      toast("➕ Nodo añadido · edita su título y tarjetas");
+    });
+
+    /* ---- menú exportar ---- */
+    const menu = $("exportMenu");
+    $("exportBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menu.classList.toggle("open");
+    });
+    document.addEventListener("click", () => menu.classList.remove("open"));
+
+    menu.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        menu.classList.remove("open");
+        if (!hasMap) { toast("⚠️ Primero genera un mapa"); return; }
+        const type = btn.getAttribute("data-export");
+        try {
+          if (type === "json") {
+            Exporter.toJSON(Board.getState());
+            toast("🧩 JSON descargado");
+            return;
+          }
+          showOverlay(type === "pdf" ? "Generando PDF…" : "Generando imagen…");
+          await new Promise((r) => setTimeout(r, 60));
+          if (type === "png") { await Exporter.toPNG(Board.getState(), Board.getTheme()); toast("🖼️ Imagen descargada"); }
+          if (type === "pdf") { await Exporter.toPDF(Board.getState(), Board.getTheme()); toast("📄 PDF descargado"); }
+        } catch (err) {
+          console.error(err);
+          toast("❌ Error al exportar: " + err.message);
+        } finally {
+          hideOverlay();
+        }
+      });
+    });
+
+    /* ---- utilidades UI ---- */
+    let toastTimer;
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.hidden = false;
+      requestAnimationFrame(() => t.classList.add("show"));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove("show");
+        setTimeout(() => (t.hidden = true), 300);
+      }, 2400);
+    }
+    function showOverlay(text) { $("overlayText").textContent = text; $("overlay").hidden = false; }
+    function hideOverlay() { $("overlay").hidden = true; }
+
+    window.addEventListener("resize", () => { if (hasMap) Board.fit(true); });
+    input.focus();
+  });
+})();
+
+  </script>
+</body>
+</html>
