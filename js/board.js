@@ -330,7 +330,7 @@
     _bindPan() {
       let panning = false, sx = 0, sy = 0, opx = 0, opy = 0;
       this.stage.addEventListener("pointerdown", (e) => {
-        if (e.target.closest(".node")) return;
+        if (e.target.closest(".node, .zoom-controls, .hud, button")) return;
         panning = true; this.stage.classList.add("panning");
         sx = e.clientX; sy = e.clientY; opx = this.panX; opy = this.panY;
         this.stage.setPointerCapture(e.pointerId);
